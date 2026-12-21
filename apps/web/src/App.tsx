@@ -81,6 +81,35 @@ function CopyButton({ text, label = 'Copy' }: { text: string; label?: string }) 
   );
 }
 
+function getImageNormalizedCoords(
+  img: HTMLImageElement,
+  clientX: number,
+  clientY: number
+): { x: number; y: number } {
+  const rect = img.getBoundingClientRect();
+  const natW = img.naturalWidth || rect.width;
+  const natH = img.naturalHeight || rect.height;
+  const natRatio = natW / natH;
+  const boxRatio = rect.width / rect.height;
+
+  let renderW = rect.width;
+  let renderH = rect.height;
+  let offsetX = 0;
+  let offsetY = 0;
+
+  if (natRatio > boxRatio) {
+    renderH = rect.width / natRatio;
+    offsetY = (rect.height - renderH) / 2;
+  } else {
+    renderW = rect.height * natRatio;
+    offsetX = (rect.width - renderW) / 2;
+  }
+
+  const x = Math.max(0, Math.min(1, (clientX - rect.left - offsetX) / renderW));
+  const y = Math.max(0, Math.min(1, (clientY - rect.top - offsetY) / renderH));
+  return { x, y };
+}
+
 function osLabel(os: string): string {
   if (os === 'garuda') return 'Garuda Linux';
   if (os === 'macos') return 'macOS';
@@ -121,6 +150,7 @@ export default function App() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const frameTimesRef = useRef<number[]>([]);
   const viewportRef = useRef<HTMLDivElement>(null);
+  const lastMouseMoveSentRef = useRef(0);
 
   // Terminal
   const [shellId] = useState('dev-shell-1');
@@ -979,30 +1009,42 @@ export default function App() {
                         alt="Remote desktop stream"
                         draggable={false}
                         onContextMenu={(e) => e.preventDefault()}
+                        onMouseMove={(e) => {
+                          const now = Date.now();
+                          if (now - lastMouseMoveSentRef.current < 40) return;
+                          lastMouseMoveSentRef.current = now;
+                          const { x, y } = getImageNormalizedCoords(e.currentTarget, e.clientX, e.clientY);
+                          void sendEncrypted('control', {
+                            type: 'input',
+                            event: { kind: 'mouse', action: 'move', x, y },
+                          });
+                        }}
                         onMouseDown={(e) => {
                           e.currentTarget.parentElement?.focus();
-                          const rect = e.currentTarget.getBoundingClientRect();
-                          const x = (e.clientX - rect.left) / rect.width;
-                          const y = (e.clientY - rect.top) / rect.height;
+                          const { x, y } = getImageNormalizedCoords(e.currentTarget, e.clientX, e.clientY);
                           const button = e.button === 2 ? 'right' : e.button === 1 ? 'middle' : 'left';
                           void sendEncrypted('control', {
                             type: 'input',
                             event: { kind: 'mouse', action: 'down', x, y, button },
                           });
                         }}
+                        onMouseUp={(e) => {
+                          const { x, y } = getImageNormalizedCoords(e.currentTarget, e.clientX, e.clientY);
+                          const button = e.button === 2 ? 'right' : e.button === 1 ? 'middle' : 'left';
+                          void sendEncrypted('control', {
+                            type: 'input',
+                            event: { kind: 'mouse', action: 'up', x, y, button },
+                          });
+                        }}
                         onDoubleClick={(e) => {
-                          const rect = e.currentTarget.getBoundingClientRect();
-                          const x = (e.clientX - rect.left) / rect.width;
-                          const y = (e.clientY - rect.top) / rect.height;
+                          const { x, y } = getImageNormalizedCoords(e.currentTarget, e.clientX, e.clientY);
                           void sendEncrypted('control', {
                             type: 'input',
                             event: { kind: 'mouse', action: 'dblclick', x, y, button: 'left' },
                           });
                         }}
                         onWheel={(e) => {
-                          const rect = e.currentTarget.getBoundingClientRect();
-                          const x = (e.clientX - rect.left) / rect.width;
-                          const y = (e.clientY - rect.top) / rect.height;
+                          const { x, y } = getImageNormalizedCoords(e.currentTarget, e.clientX, e.clientY);
                           void sendEncrypted('control', {
                             type: 'input',
                             event: { kind: 'mouse', action: 'wheel', x, y, deltaY: e.deltaY },

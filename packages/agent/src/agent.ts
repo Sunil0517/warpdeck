@@ -37,6 +37,7 @@ interface ActiveHostSession {
   frameSeq: number;
   capturing: boolean;
   lastInputError?: string;
+  inputChain: Promise<void>;
 }
 
 export class WarpDeckAgent {
@@ -216,6 +217,7 @@ export class WarpDeckAgent {
         screenTimer: null,
         frameSeq: 0,
         capturing: false,
+        inputChain: Promise.resolve(),
       };
       this.sessions.set(msg.sessionId, session);
       this.log(`Accepted E2EE session ${msg.sessionId} from ${msg.controllerName}${msg.resumed ? ' (resumed)' : ''}`);
@@ -296,26 +298,31 @@ export class WarpDeckAgent {
       }
 
       case 'input': {
-        try {
-          await injectInputEvent(this.diagnostics, msg.event);
-          session.lastInputError = undefined;
-        } catch (err) {
-          const message = (err as Error).message;
-          const isMissingYdotool = message.includes('ydotool') && message.includes('ENOENT');
-          const friendly = isMissingYdotool
-            ? 'Wayland input control needs ydotool. Run on Garuda: sudo pacman -S --needed ydotool && sudo usermod -aG input $USER && sudo systemctl enable --now ydotool (then log out & back in once).'
-            : `Input error: ${message}`;
-          if (session.lastInputError !== friendly) {
-            session.lastInputError = friendly;
-            this.log(friendly);
-            this.sendEncrypted(session, 'control', {
-              type: 'screen-status',
-              active: Boolean(session.screenTimer),
-              source: `${this.diagnostics.os}-${this.diagnostics.displayServer}`,
-              error: friendly,
-            });
+        session.inputChain = session.inputChain.then(async () => {
+          try {
+            await injectInputEvent(this.diagnostics, msg.event);
+            session.lastInputError = undefined;
+          } catch (err) {
+            const message = (err as Error).message;
+            const isMissingYdotool = message.includes('ydotool') && message.includes('ENOENT');
+            const isSocketErr = message.includes('socket') || message.includes('connect') || message.includes('Permission denied');
+            const friendly = isMissingYdotool
+              ? 'Wayland mouse/keyboard needs ydotool. Run on Garuda: sudo pacman -S --needed ydotool && sudo usermod -aG input $USER && sudo systemctl enable --now ydotool (then log out & back in once).'
+              : isSocketErr && this.diagnostics.displayServer === 'wayland'
+              ? 'ydotoold daemon is not running or lacks input permission. Run on Garuda: sudo systemctl enable --now ydotool && sudo chmod 660 /tmp/.ydotool_socket (or log out & back in after usermod -aG input $USER).'
+              : `Input error: ${message}`;
+            if (session.lastInputError !== friendly) {
+              session.lastInputError = friendly;
+              this.log(friendly);
+              this.sendEncrypted(session, 'control', {
+                type: 'screen-status',
+                active: Boolean(session.screenTimer),
+                source: `${this.diagnostics.os}-${this.diagnostics.displayServer}`,
+                error: friendly,
+              });
+            }
           }
-        }
+        });
         break;
       }
 

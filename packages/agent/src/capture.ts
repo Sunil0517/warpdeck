@@ -253,10 +253,12 @@ export async function injectInputEvent(diag: HostDiagnostics, event: InputEvent)
       if (event.action === 'move') {
         await execFileAsync('ydotool', ['mousemove', '--absolute', '-x', String(px), '-y', String(py)], { env });
       } else if (event.action === 'down') {
-        // Move cursor to exact pixel position before clicking!
         await execFileAsync('ydotool', ['mousemove', '--absolute', '-x', String(px), '-y', String(py)], { env });
-        const btn = event.button === 'right' ? '0xC1' : event.button === 'middle' ? '0xC2' : '0xC0';
-        await execFileAsync('ydotool', ['click', btn], { env });
+        const btnDown = event.button === 'right' ? '0x41' : event.button === 'middle' ? '0x42' : '0x40';
+        await execFileAsync('ydotool', ['click', btnDown], { env });
+      } else if (event.action === 'up') {
+        const btnUp = event.button === 'right' ? '0x81' : event.button === 'middle' ? '0x82' : '0x80';
+        await execFileAsync('ydotool', ['click', btnUp], { env });
       } else if (event.action === 'dblclick') {
         await execFileAsync('ydotool', ['mousemove', '--absolute', '-x', String(px), '-y', String(py)], { env });
         await execFileAsync('ydotool', ['click', '0xC0', '--repeat', '2', '--next-delay', '60'], { env });
