@@ -34,8 +34,9 @@ function createWindow(): void {
   if (devUrl) {
     void mainWindow.loadURL(devUrl);
   } else {
-    const webIndex = path.resolve(__dirname, '../../web/dist/index.html');
-    void mainWindow.loadFile(webIndex);
+    const packagedWebIndex = path.join(process.resourcesPath, 'web', 'index.html');
+    const localWebIndex = path.resolve(__dirname, '../../web/dist/index.html');
+    void mainWindow.loadFile(app.isPackaged ? packagedWebIndex : localWebIndex);
   }
 
   mainWindow.on('closed', () => {

@@ -1,6 +1,9 @@
 {
   "name": "@warpdeck/desktop",
   "version": "0.1.0",
+  "description": "Fast, auto-reconnecting cross-platform remote desktop & SSH dev-tunnel app for macOS, Windows, Linux, and Garuda Linux (Wayland & X11).",
+  "author": "Sunil0517",
+  "homepage": "https://github.com/Sunil0517/warpdeck",
   "type": "module",
   "main": "./dist/main.js",
   "scripts": {

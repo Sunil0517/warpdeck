@@ -729,8 +729,13 @@ export default function App() {
                 <div className="empty-state">
                   <Server size={28} color="var(--text-dim)" />
                   <div>No host agents are connected to this relay yet.</div>
+                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
+                    <button className="btn btn-primary" onClick={() => setView('install')}>
+                      <Download size={14} /> Download WarpDeck App
+                    </button>
+                  </div>
                   <div className="code-block" style={{ maxWidth: '100%' }}>
-                    {`npx @warpdeck/agent --relay ${relayUrl} --name "Garuda Office PC" --unattended-pass "your-secret"`}
+                    {`node packages/agent/dist/cli.js --relay ${relayUrl} --name "Garuda Office PC" --unattended-pass "your-secret"`}
                   </div>
                 </div>
               ) : (
@@ -1399,57 +1404,96 @@ node packages/agent/dist/cli.js \\
           <div className="page">
             <div className="page-header">
               <div>
-                <h2>Install &amp; Self-Host (Share With Others)</h2>
-                <p>Run your own relay in 1 command with Docker, then install WarpDeck on Garuda, Linux, macOS, and Windows.</p>
+                <h2>Download App &amp; Self-Host</h2>
+                <p>Install WarpDeck directly on macOS, Windows, Linux, or Garuda Linux — or self-host the relay in one command.</p>
               </div>
+              <a
+                className="btn btn-primary"
+                href="https://github.com/Sunil0517/warpdeck/releases/latest"
+                target="_blank"
+                rel="noreferrer"
+                style={{ textDecoration: 'none' }}
+              >
+                <Download size={14} /> All GitHub Releases
+              </a>
             </div>
             <div className="grid-2">
               <div className="card">
                 <div className="card-title">
-                  <span>Self-Host Relay Server (Docker)</span>
-                  <CopyButton text="docker compose up -d --build" />
+                  <span>macOS App (.dmg / .zip)</span>
+                  <span className="badge badge-accent">Apple Silicon &amp; Intel</span>
                 </div>
-                <div className="code-block">{`# Deploy on any VPS (Ubuntu/Arch/Fly/Railway)
-git clone <your-repo>/warpdeck && cd warpdeck
+                <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 0 }}>
+                  Install the native WarpDeck app from GitHub Releases (no Git or Node needed). Grant Screen Recording &amp; Accessibility only if hosting this Mac.
+                </p>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <a
+                    className="btn btn-primary"
+                    href="https://github.com/Sunil0517/warpdeck/releases/latest"
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ textDecoration: 'none' }}
+                  >
+                    <Download size={13} /> Download .dmg
+                  </a>
+                </div>
+              </div>
+              <div className="card">
+                <div className="card-title">
+                  <span>Windows App (.exe Installer)</span>
+                  <span className="badge badge-accent">NSIS Setup</span>
+                </div>
+                <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 0 }}>
+                  Run the Windows installer from GitHub Releases. Includes optional background startup registration for unattended access.
+                </p>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <a
+                    className="btn btn-primary"
+                    href="https://github.com/Sunil0517/warpdeck/releases/latest"
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ textDecoration: 'none' }}
+                  >
+                    <Download size={13} /> Download .exe
+                  </a>
+                </div>
+              </div>
+              <div className="card">
+                <div className="card-title">
+                  <span>Garuda Linux &amp; Linux (.AppImage / .deb)</span>
+                  <span className="badge badge-garuda">Wayland &amp; X11</span>
+                </div>
+                <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 0 }}>
+                  Download <code>.AppImage</code> (works directly on Garuda / Arch) or <code>.deb</code>, then install Wayland/X11 system input tools once:
+                </p>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+                  <a
+                    className="btn btn-primary"
+                    href="https://github.com/Sunil0517/warpdeck/releases/latest"
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ textDecoration: 'none' }}
+                  >
+                    <Download size={13} /> Download .AppImage
+                  </a>
+                  <CopyButton text="sudo pacman -S --needed pipewire wireplumber xdg-desktop-portal xdg-desktop-portal-kde ydotool wl-clipboard spectacle ffmpeg openssh && sudo usermod -aG input $USER && sudo systemctl enable --now ydotool sshd" label="Copy Garuda Deps" />
+                </div>
+                <div className="code-block">{`# Wayland input & capture deps (Garuda / Arch, one time)
+sudo pacman -S --needed ydotool wl-clipboard pipewire xdg-desktop-portal spectacle
+sudo usermod -aG input $USER && sudo systemctl enable --now ydotool`}</div>
+              </div>
+              <div className="card">
+                <div className="card-title">
+                  <span>Self-Host Relay Server (Docker / Source)</span>
+                  <CopyButton text="git clone https://github.com/Sunil0517/warpdeck.git && cd warpdeck && docker compose up -d --build" />
+                </div>
+                <div className="code-block">{`# Host your own relay on any VPS
+git clone https://github.com/Sunil0517/warpdeck.git
+cd warpdeck
 docker compose up -d --build
 
 # Point all users' apps to:
 wss://your-domain.com/ws`}</div>
-              </div>
-              <div className="card">
-                <div className="card-title">
-                  <span>Garuda Linux (Arch PKGBUILD + systemd)</span>
-                  <CopyButton text="bash packaging/linux/install-garuda.sh" />
-                </div>
-                <div className="code-block">{`# Auto-detects Wayland vs X11 & enables systemd --user
-bash packaging/linux/install-garuda.sh
-
-# Or build native Arch/Garuda package
-cd packaging/garuda && makepkg -si`}</div>
-              </div>
-              <div className="card">
-                <div className="card-title">
-                  <span>macOS (.dmg &amp; LaunchAgent)</span>
-                  <CopyButton text="npm run build && npm run dist:mac -w @warpdeck/desktop" />
-                </div>
-                <div className="code-block">{`# Build Apple Silicon / Intel .dmg installer
-npm run build
-npm run dist:mac -w @warpdeck/desktop
-
-# Optional background agent LaunchAgent
-cp packaging/macos/com.warpdeck.agent.plist ~/Library/LaunchAgents/`}</div>
-              </div>
-              <div className="card">
-                <div className="card-title">
-                  <span>Windows (.exe NSIS &amp; PowerShell)</span>
-                  <CopyButton text="npm run build && npm run dist:win -w @warpdeck/desktop" />
-                </div>
-                <div className="code-block">{`# Build Windows installer
-npm run build
-npm run dist:win -w @warpdeck/desktop
-
-# Register background startup task
-powershell -ExecutionPolicy Bypass -File packaging/windows/install-windows.ps1`}</div>
               </div>
             </div>
           </div>

@@ -1,11 +1,14 @@
 appId: dev.warpdeck.app
 productName: WarpDeck
+npmRebuild: false
 directories:
   output: release
 files:
   - dist/**/*
-  - ../web/dist/**/*
   - package.json
+extraResources:
+  - from: ../web/dist
+    to: web
 mac:
   category: public.app-category.developer-tools
   target:
@@ -22,7 +25,7 @@ nsis:
   allowToChangeInstallationDirectory: true
 linux:
   category: Network
-  maintainer: WarpDeck Contributors
+  maintainer: Sunil0517 <https://github.com/Sunil0517/warpdeck>
   target:
     - AppImage
     - deb
