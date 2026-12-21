@@ -27,6 +27,7 @@ nsis:
 linux:
   category: Network
   maintainer: Sunil0517 <https://github.com/Sunil0517/warpdeck>
+  artifactName: ${productName}-${version}.${ext}
   target:
     - AppImage
     - deb
