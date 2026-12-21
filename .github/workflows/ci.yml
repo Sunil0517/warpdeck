@@ -19,9 +19,9 @@ jobs:
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
         run: npm ci
-      - name: Typecheck
-        run: npm run typecheck
       - name: Build all workspaces
         run: npm run build
+      - name: Typecheck
+        run: npm run typecheck
       - name: Run tests
         run: npm test

@@ -1,5 +1,6 @@
 appId: dev.warpdeck.app
 productName: WarpDeck
+electronVersion: 33.4.11
 npmRebuild: false
 directories:
   output: release
