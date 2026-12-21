@@ -1,0 +1,34 @@
+# Maintainer: sunil0517
+pkgname=warpdeck-agent
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Fast, auto-reconnecting cross-platform remote desktop & SSH dev-tunnel agent (Wayland & X11)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/sunil0517/warpdeck"
+license=('MIT')
+depends=('nodejs>=20' 'ffmpeg' 'openssh')
+optdepends=(
+  'pipewire: Wayland screen capture pipeline'
+  'wireplumber: PipeWire session manager'
+  'xdg-desktop-portal: Wayland desktop portal'
+  'xdg-desktop-portal-kde: Wayland portal for Garuda KDE Plasma'
+  'ydotool: Unattended Wayland mouse and keyboard control'
+  'wl-clipboard: Wayland clipboard synchronization'
+  'spectacle: KDE Plasma Wayland capture fallback'
+  'grim: Hyprland/Sway Wayland capture fallback'
+  'xdotool: X11 mouse and keyboard control'
+  'xclip: X11 clipboard synchronization'
+)
+source=()
+sha256sums=()
+
+package() {
+  install -dm755 "$pkgdir/usr/lib/warpdeck"
+  install -Dm644 "$startdir/../../packaging/linux/warpdeck-agent.service" \
+    "$pkgdir/usr/lib/systemd/user/warpdeck-agent.service"
+  install -Dm755 "$startdir/../../packaging/linux/install-garuda.sh" \
+    "$pkgdir/usr/share/warpdeck/install-garuda.sh"
+  if [ -d "$startdir/../../packages/agent/dist" ]; then
+    cp -r "$startdir/../../packages/agent/dist" "$pkgdir/usr/lib/warpdeck/"
+  fi
+}

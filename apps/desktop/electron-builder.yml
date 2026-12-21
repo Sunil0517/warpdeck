@@ -1,0 +1,33 @@
+appId: dev.warpdeck.app
+productName: WarpDeck
+directories:
+  output: release
+files:
+  - dist/**/*
+  - ../web/dist/**/*
+  - package.json
+mac:
+  category: public.app-category.developer-tools
+  target:
+    - dmg
+    - zip
+  extendInfo:
+    NSScreenCaptureUsageDescription: WarpDeck needs Screen Recording permission to stream this Mac remotely.
+    NSAccessibilityUsageDescription: WarpDeck needs Accessibility permission to accept remote mouse and keyboard input.
+win:
+  target:
+    - nsis
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+linux:
+  category: Network
+  maintainer: WarpDeck Contributors
+  target:
+    - AppImage
+    - deb
+  extraFiles:
+    - from: ../../packaging/linux/warpdeck-agent.service
+      to: share/systemd/user/warpdeck-agent.service
+    - from: ../../packaging/linux/install-garuda.sh
+      to: share/warpdeck/install-garuda.sh

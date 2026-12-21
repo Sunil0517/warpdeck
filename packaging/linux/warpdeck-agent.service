@@ -1,0 +1,15 @@
+[Unit]
+Description=WarpDeck Remote Desktop & SSH Tunnel Agent
+After=network-online.target graphical-session.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=-%h/.config/warpdeck/env
+ExecStart=/usr/bin/env node %h/warpdeck/packages/agent/dist/cli.js
+Restart=always
+RestartSec=2
+StartLimitIntervalSec=0
+
+[Install]
+WantedBy=default.target

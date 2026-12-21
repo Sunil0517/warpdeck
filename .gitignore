@@ -1,0 +1,13 @@
+node_modules/
+dist/
+release/
+*.log
+.DS_Store
+.env
+*.pem
+*.key
+.warpdeck-data/
+packages/*/dist/
+apps/*/dist/
+relay-server/dist/
+coverage/

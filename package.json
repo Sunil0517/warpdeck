@@ -1,0 +1,30 @@
+{
+  "name": "warpdeck",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fast, auto-reconnecting cross-platform remote desktop and SSH dev-tunnel tool for macOS, Windows, Linux, and Garuda Linux (Wayland & X11).",
+  "workspaces": [
+    "packages/shared",
+    "relay-server",
+    "packages/agent",
+    "apps/web",
+    "apps/desktop"
+  ],
+  "scripts": {
+    "build": "npm run build -w @warpdeck/shared && npm run build -w @warpdeck/relay-server && npm run build -w @warpdeck/agent && npm run build -w @warpdeck/web && npm run build -w @warpdeck/desktop",
+    "build:shared": "npm run build -w @warpdeck/shared",
+    "build:relay": "npm run build -w @warpdeck/relay-server",
+    "build:agent": "npm run build -w @warpdeck/agent",
+    "build:web": "npm run build -w @warpdeck/web",
+    "build:desktop": "npm run build -w @warpdeck/desktop",
+    "start:relay": "npm run start -w @warpdeck/relay-server",
+    "start:agent": "npm run start -w @warpdeck/agent",
+    "start:web": "npm run dev -w @warpdeck/web",
+    "start:desktop": "npm run start -w @warpdeck/desktop",
+    "test": "node --test packages/shared/dist/__tests__/*.test.js relay-server/dist/__tests__/*.test.js packages/agent/dist/__tests__/*.test.js",
+    "typecheck": "npm run typecheck -w @warpdeck/shared && npm run typecheck -w @warpdeck/relay-server && npm run typecheck -w @warpdeck/agent && npm run typecheck -w @warpdeck/web && npm run typecheck -w @warpdeck/desktop"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
