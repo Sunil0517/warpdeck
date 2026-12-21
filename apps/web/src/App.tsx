@@ -14,6 +14,8 @@ import {
   HardDrive,
   Laptop,
   Lock,
+  Maximize2,
+  Minimize2,
   Monitor,
   Play,
   RefreshCw,
@@ -116,7 +118,9 @@ export default function App() {
   const [screenStatusNote, setScreenStatusNote] = useState<string | null>(null);
   const [frame, setFrame] = useState<FrameData | null>(null);
   const [fps, setFps] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const frameTimesRef = useRef<number[]>([]);
+  const viewportRef = useRef<HTMLDivElement>(null);
 
   // Terminal
   const [shellId] = useState('dev-shell-1');
@@ -422,6 +426,23 @@ export default function App() {
   useEffect(() => {
     termEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [termOutput]);
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  const toggleFullscreen = async () => {
+    const el = viewportRef.current;
+    if (!el) return;
+    if (!document.fullscreenElement) {
+      await el.requestFullscreen();
+      el.focus();
+    } else {
+      await document.exitFullscreen();
+    }
+  };
 
   const initiateConnection = async (deviceId: string, secret: string) => {
     setErrorMsg(null);
@@ -836,6 +857,13 @@ export default function App() {
                       >
                         <Clipboard size={13} /> Push Clipboard
                       </button>
+                      <button
+                        className="btn btn-primary"
+                        onClick={() => void toggleFullscreen()}
+                      >
+                        {isFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+                        {isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+                      </button>
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -895,7 +923,8 @@ export default function App() {
                     <div className="alert alert-info">{screenStatusNote || clipNote}</div>
                   )}
                   <div
-                    className="viewport-frame"
+                    ref={viewportRef}
+                    className={`viewport-frame ${isFullscreen ? 'is-fullscreen' : ''}`}
                     tabIndex={0}
                     style={{ outline: 'none' }}
                     onKeyDown={(e) => {
@@ -921,7 +950,31 @@ export default function App() {
                     }}
                   >
                     {frame ? (
-                      <img
+                      <>
+                        {isFullscreen && (
+                          <div className="fullscreen-hud">
+                            <button
+                              className="btn"
+                              style={{ padding: '5px 10px', fontSize: 12 }}
+                              onClick={() =>
+                                void sendEncrypted('control', {
+                                  type: 'input',
+                                  event: { kind: 'key', action: 'press', key: 'Tab', code: 'Tab', alt: true },
+                                })
+                              }
+                            >
+                              Alt+Tab
+                            </button>
+                            <button
+                              className="btn"
+                              style={{ padding: '5px 10px', fontSize: 12 }}
+                              onClick={() => void toggleFullscreen()}
+                            >
+                              <Minimize2 size={13} /> Exit
+                            </button>
+                          </div>
+                        )}
+                        <img
                         src={frame.dataUrl}
                         alt="Remote desktop stream"
                         draggable={false}
@@ -956,6 +1009,7 @@ export default function App() {
                           });
                         }}
                       />
+                      </>
                     ) : (
                       <div className="empty-state">
                         <Monitor size={34} color="var(--text-dim)" />
