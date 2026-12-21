@@ -36,6 +36,7 @@ interface ActiveHostSession {
   screenTimer: ReturnType<typeof setInterval> | null;
   frameSeq: number;
   capturing: boolean;
+  lastInputError?: string;
 }
 
 export class WarpDeckAgent {
@@ -297,8 +298,23 @@ export class WarpDeckAgent {
       case 'input': {
         try {
           await injectInputEvent(this.diagnostics, msg.event);
+          session.lastInputError = undefined;
         } catch (err) {
-          this.log(`Input injection hint: ${(err as Error).message}`);
+          const message = (err as Error).message;
+          const isMissingYdotool = message.includes('ydotool') && message.includes('ENOENT');
+          const friendly = isMissingYdotool
+            ? 'Wayland input control needs ydotool. Run on Garuda: sudo pacman -S --needed ydotool && sudo usermod -aG input $USER && sudo systemctl enable --now ydotool (then log out & back in once).'
+            : `Input error: ${message}`;
+          if (session.lastInputError !== friendly) {
+            session.lastInputError = friendly;
+            this.log(friendly);
+            this.sendEncrypted(session, 'control', {
+              type: 'screen-status',
+              active: Boolean(session.screenTimer),
+              source: `${this.diagnostics.os}-${this.diagnostics.displayServer}`,
+              error: friendly,
+            });
+          }
         }
         break;
       }

@@ -838,25 +838,121 @@ export default function App() {
                       </button>
                     </div>
                   </div>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                    <span style={{ fontSize: 12, color: 'var(--text-dim)', fontWeight: 600 }}>Quick Keys:</span>
+                    <button
+                      className="btn"
+                      style={{ padding: '5px 10px', fontSize: 12 }}
+                      onClick={() =>
+                        void sendEncrypted('control', {
+                          type: 'input',
+                          event: { kind: 'key', action: 'press', key: 'Tab', code: 'Tab', alt: true },
+                        })
+                      }
+                    >
+                      Alt+Tab (Switch App)
+                    </button>
+                    <button
+                      className="btn"
+                      style={{ padding: '5px 10px', fontSize: 12 }}
+                      onClick={() =>
+                        void sendEncrypted('control', {
+                          type: 'input',
+                          event: { kind: 'key', action: 'press', key: 'Super', code: 'MetaLeft', meta: true },
+                        })
+                      }
+                    >
+                      App Launcher (Super)
+                    </button>
+                    <button
+                      className="btn"
+                      style={{ padding: '5px 10px', fontSize: 12 }}
+                      onClick={() =>
+                        void sendEncrypted('control', {
+                          type: 'input',
+                          event: { kind: 'key', action: 'press', key: 'p', code: 'KeyP', ctrl: true, shift: true },
+                        })
+                      }
+                    >
+                      VS Code Palette (Ctrl+Shift+P)
+                    </button>
+                    <button
+                      className="btn btn-primary"
+                      style={{ padding: '5px 10px', fontSize: 12 }}
+                      onClick={() => {
+                        void sendEncrypted('shell', { type: 'shell-open', shellId });
+                        void sendEncrypted('shell', {
+                          type: 'shell-input',
+                          shellId,
+                          data: 'nohup code >/dev/null 2>&1 &\n',
+                        });
+                      }}
+                    >
+                      Open VS Code
+                    </button>
+                  </div>
                   {(screenStatusNote || clipNote) && (
                     <div className="alert alert-info">{screenStatusNote || clipNote}</div>
                   )}
-                  <div className="viewport-frame">
+                  <div
+                    className="viewport-frame"
+                    tabIndex={0}
+                    style={{ outline: 'none' }}
+                    onKeyDown={(e) => {
+                      if (!frame) return;
+                      if (e.key === 'Control' || e.key === 'Shift' || e.key === 'Alt' || e.key === 'Meta') return;
+                      e.preventDefault();
+                      const isMacBrowser = navigator.userAgent.includes('Mac');
+                      const useCtrl = e.ctrlKey || (remapCmdToCtrl && isMacBrowser && e.metaKey);
+                      const useMeta = remapCmdToCtrl && isMacBrowser ? false : e.metaKey;
+                      void sendEncrypted('control', {
+                        type: 'input',
+                        event: {
+                          kind: 'key',
+                          action: 'press',
+                          key: e.key,
+                          code: e.code,
+                          ctrl: useCtrl,
+                          alt: e.altKey,
+                          shift: e.shiftKey,
+                          meta: useMeta,
+                        },
+                      });
+                    }}
+                  >
                     {frame ? (
                       <img
                         src={frame.dataUrl}
                         alt="Remote desktop stream"
-                        onClick={(e) => {
+                        draggable={false}
+                        onContextMenu={(e) => e.preventDefault()}
+                        onMouseDown={(e) => {
+                          e.currentTarget.parentElement?.focus();
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          const x = (e.clientX - rect.left) / rect.width;
+                          const y = (e.clientY - rect.top) / rect.height;
+                          const button = e.button === 2 ? 'right' : e.button === 1 ? 'middle' : 'left';
+                          void sendEncrypted('control', {
+                            type: 'input',
+                            event: { kind: 'mouse', action: 'down', x, y, button },
+                          });
+                        }}
+                        onDoubleClick={(e) => {
                           const rect = e.currentTarget.getBoundingClientRect();
                           const x = (e.clientX - rect.left) / rect.width;
                           const y = (e.clientY - rect.top) / rect.height;
                           void sendEncrypted('control', {
                             type: 'input',
-                            event: { kind: 'mouse', action: 'down', x, y, button: 'left' },
+                            event: { kind: 'mouse', action: 'dblclick', x, y, button: 'left' },
                           });
+                        }}
+                        onWheel={(e) => {
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          const x = (e.clientX - rect.left) / rect.width;
+                          const y = (e.clientY - rect.top) / rect.height;
                           void sendEncrypted('control', {
                             type: 'input',
-                            event: { kind: 'mouse', action: 'up', x, y, button: 'left' },
+                            event: { kind: 'mouse', action: 'wheel', x, y, deltaY: e.deltaY },
                           });
                         }}
                       />
