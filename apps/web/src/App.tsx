@@ -6,6 +6,8 @@ import {
   Clipboard,
   Copy,
   Download,
+  Eye,
+  EyeOff,
   Folder,
   FolderOpen,
   FileText,
@@ -99,6 +101,7 @@ export default function App() {
   // Connect form
   const [targetId, setTargetId] = useState('');
   const [secretInput, setSecretInput] = useState('');
+  const [showSecret, setShowSecret] = useState(false);
 
   // Active session state
   const [sessionId, setSessionId] = useState<string | null>(null);
@@ -435,13 +438,12 @@ export default function App() {
     }
     const eph = await generateBrowserEphemeralKeys();
     pendingEphRef.current = eph;
-    const isCode = /^[A-Z0-9]{6}$/i.test(cleanSecret);
     ws.send(
       JSON.stringify({
         type: 'session-request',
         targetDeviceId: cleanId,
-        pairingCode: isCode ? cleanSecret.toUpperCase() : undefined,
-        passphrase: !isCode && cleanSecret ? cleanSecret : undefined,
+        pairingCode: cleanSecret ? cleanSecret.toUpperCase() : undefined,
+        passphrase: cleanSecret || undefined,
         ephemeralPubKey: eph.publicKeyBase64,
         controllerName: 'WarpDeck Controller',
       })
@@ -614,16 +616,45 @@ export default function App() {
                 <input
                   className="input mono"
                   placeholder="Device ID (e.g. WDK-742-918)"
+                  autoComplete="off"
                   value={targetId}
                   onChange={(e) => setTargetId(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') void initiateConnection(targetId, secretInput);
+                  }}
                 />
-                <input
-                  className="input"
-                  type="password"
-                  placeholder="6-char pairing code or unattended passphrase"
-                  value={secretInput}
-                  onChange={(e) => setSecretInput(e.target.value)}
-                />
+                <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                  <input
+                    className="input"
+                    style={{ paddingRight: 38 }}
+                    type={showSecret ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    placeholder="6-char pairing code or unattended passphrase"
+                    value={secretInput}
+                    onChange={(e) => setSecretInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') void initiateConnection(targetId, secretInput);
+                    }}
+                  />
+                  <button
+                    type="button"
+                    aria-label={showSecret ? 'Hide code or passphrase' : 'Show code or passphrase'}
+                    onClick={() => setShowSecret((v) => !v)}
+                    style={{
+                      position: 'absolute',
+                      right: 8,
+                      background: 'none',
+                      border: 'none',
+                      color: 'var(--text-dim)',
+                      cursor: 'pointer',
+                      display: 'grid',
+                      placeItems: 'center',
+                      padding: 4,
+                    }}
+                  >
+                    {showSecret ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                </div>
                 <button
                   className="btn btn-primary"
                   onClick={() => void initiateConnection(targetId, secretInput)}
