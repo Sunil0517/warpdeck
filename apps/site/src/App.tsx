@@ -162,7 +162,13 @@ systemctl --user enable --now ydotool.service`;
 curl -L -o ~/Downloads/${debName} "${debUrl}"
 sudo apt install ~/Downloads/${debName}`;
 
-  const macFixCmd = 'xattr -cr /Applications/WarpDeck.app';
+  const macFixCmd = `curl -L -o ~/Downloads/${macDmgName} "${macDmgUrl}"
+xattr -c ~/Downloads/${macDmgName}
+open ~/Downloads/${macDmgName}`;
+
+  const macAfterDragCmd = `xattr -cr /Applications/WarpDeck.app
+codesign --force --deep --sign - /Applications/WarpDeck.app
+open /Applications/WarpDeck.app`;
 
   return (
     <div className="page-bg">
@@ -393,20 +399,22 @@ sudo apt install ~/Downloads/${debName}`;
               <div className="asset-meta">
                 {macDmg ? `${macDmgName} · ${formatSize(macDmg.size)}` : `${macDmgName} (${versionLabel})`}
               </div>
-              <div className="dl-step-title">Install Steps</div>
-              <ol className="step-list">
-                <li>Download <code>{macDmgName}</code> above and open it.</li>
-                <li>Drag <strong>WarpDeck</strong> into your <strong>Applications</strong> folder.</li>
-                <li>If macOS blocks the unsigned app, run once in Terminal:</li>
-              </ol>
+              <div className="dl-step-title">Step 1 — Download without Gatekeeper "Move to Trash"</div>
               <div className="code-wrap">
                 <pre className="code-block">{macFixCmd}</pre>
                 <div className="code-copy">
                   <CopyButton text={macFixCmd} label="Copy" />
                 </div>
               </div>
+              <div className="dl-step-title">Step 2 — Drag to Applications, then sign locally &amp; open</div>
+              <div className="code-wrap">
+                <pre className="code-block">{macAfterDragCmd}</pre>
+                <div className="code-copy">
+                  <CopyButton text={macAfterDragCmd} label="Copy" />
+                </div>
+              </div>
               <p className="dl-desc" style={{ fontSize: 12.5 }}>
-                Hosting this Mac? Enable <strong>Screen Recording</strong> and <strong>Accessibility</strong> in System Settings → Privacy &amp; Security.
+                Because this open-source build isn&apos;t Apple-notarized yet, clearing quarantine prevents macOS from auto-blocking or moving it to Trash. Hosting this Mac? Enable <strong>Screen Recording</strong> and <strong>Accessibility</strong> in System Settings → Privacy &amp; Security.
               </p>
             </div>
 
