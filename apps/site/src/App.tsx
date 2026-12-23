@@ -128,6 +128,41 @@ export default function App() {
   }, [detectedOs, macDmg, winExe, linuxAppImage]);
 
   const versionLabel = release?.tag_name ?? 'v0.1.2';
+  const macDmgUrl =
+    macDmg?.browser_download_url ||
+    `${REPO_URL}/releases/download/v0.1.2/WarpDeck-0.1.0-arm64.dmg`;
+  const macDmgName = macDmg?.name || 'WarpDeck-0.1.0-arm64.dmg';
+  const winExeUrl =
+    winExe?.browser_download_url ||
+    `${REPO_URL}/releases/download/v0.1.2/WarpDeck.Setup.0.1.0.exe`;
+  const winExeName = winExe?.name || 'WarpDeck.Setup.0.1.0.exe';
+  const appImageUrl =
+    linuxAppImage?.browser_download_url ||
+    `${REPO_URL}/releases/download/v0.1.2/WarpDeck-0.1.0.AppImage`;
+  const appImageName = linuxAppImage?.name || 'WarpDeck-0.1.0.AppImage';
+  const debUrl =
+    linuxDeb?.browser_download_url ||
+    `${REPO_URL}/releases/download/v0.1.2/WarpDeck-0.1.0.deb`;
+  const debName = linuxDeb?.name || 'WarpDeck-0.1.0.deb';
+
+  const garudaRunCmd = `mkdir -p ~/Downloads
+curl -L -o ~/Downloads/${appImageName} "${appImageUrl}"
+chmod +x ~/Downloads/${appImageName}
+~/Downloads/${appImageName}`;
+
+  const garudaWaylandCmd = `sudo pacman -S --needed pipewire wireplumber xdg-desktop-portal xdg-desktop-portal-kde ydotool wl-clipboard spectacle grim ffmpeg openssh
+sudo usermod -aG input $USER
+echo 'KERNEL=="uinput", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"' | sudo tee /etc/udev/rules.d/80-uinput.rules
+sudo udevadm control --reload-rules && sudo udevadm trigger
+sudo systemctl enable --now sshd
+systemctl --user daemon-reload
+systemctl --user enable --now ydotool.service`;
+
+  const ubuntuInstallCmd = `mkdir -p ~/Downloads
+curl -L -o ~/Downloads/${debName} "${debUrl}"
+sudo apt install ~/Downloads/${debName}`;
+
+  const macFixCmd = 'xattr -cr /Applications/WarpDeck.app';
 
   return (
     <div className="page-bg">
@@ -342,16 +377,8 @@ export default function App() {
                 </div>
                 {detectedOs === 'macos' && <span className="badge badge-accent">Your Device</span>}
               </div>
-              <p className="dl-desc">
-                Control Garuda, Linux, or Windows smoothly with automatic <strong>⌘ → Ctrl</strong> shortcut mapping, fullscreen HUD, and clipboard sync.
-              </p>
               <div className="dl-actions">
-                <a
-                  className="btn btn-primary"
-                  href={macDmg?.browser_download_url || RELEASES_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                >
+                <a className="btn btn-primary" href={macDmgUrl} target="_blank" rel="noreferrer">
                   <Download size={14} /> Download .dmg
                 </a>
                 <a
@@ -364,8 +391,23 @@ export default function App() {
                 </a>
               </div>
               <div className="asset-meta">
-                {macDmg ? `${macDmg.name} · ${formatSize(macDmg.size)}` : `GitHub Releases (${versionLabel})`}
+                {macDmg ? `${macDmgName} · ${formatSize(macDmg.size)}` : `${macDmgName} (${versionLabel})`}
               </div>
+              <div className="dl-step-title">Install Steps</div>
+              <ol className="step-list">
+                <li>Download <code>{macDmgName}</code> above and open it.</li>
+                <li>Drag <strong>WarpDeck</strong> into your <strong>Applications</strong> folder.</li>
+                <li>If macOS blocks the unsigned app, run once in Terminal:</li>
+              </ol>
+              <div className="code-wrap">
+                <pre className="code-block">{macFixCmd}</pre>
+                <div className="code-copy">
+                  <CopyButton text={macFixCmd} label="Copy" />
+                </div>
+              </div>
+              <p className="dl-desc" style={{ fontSize: 12.5 }}>
+                Hosting this Mac? Enable <strong>Screen Recording</strong> and <strong>Accessibility</strong> in System Settings → Privacy &amp; Security.
+              </p>
             </div>
 
             {/* Windows */}
@@ -382,16 +424,8 @@ export default function App() {
                 </div>
                 {detectedOs === 'windows' && <span className="badge badge-accent">Your Device</span>}
               </div>
-              <p className="dl-desc">
-                One-click desktop installer with optional unattended background startup task and built-in SSH/port-forward tunneling.
-              </p>
               <div className="dl-actions">
-                <a
-                  className="btn btn-primary"
-                  href={winExe?.browser_download_url || RELEASES_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                >
+                <a className="btn btn-primary" href={winExeUrl} target="_blank" rel="noreferrer">
                   <Download size={14} /> Download .exe
                 </a>
                 <a className="btn" href={RELEASES_URL} target="_blank" rel="noreferrer">
@@ -399,8 +433,18 @@ export default function App() {
                 </a>
               </div>
               <div className="asset-meta">
-                {winExe ? `${winExe.name} · ${formatSize(winExe.size)}` : `GitHub Releases (${versionLabel})`}
+                {winExe ? `${winExeName} · ${formatSize(winExe.size)}` : `${winExeName} (${versionLabel})`}
               </div>
+              <div className="dl-step-title">Install Steps</div>
+              <ol className="step-list">
+                <li>Download <code>{winExeName}</code> above.</li>
+                <li>Double-click the installer to launch setup.</li>
+                <li>If SmartScreen warns (unsigned build), click <strong>More info → Run anyway</strong>.</li>
+                <li>Finish the wizard and open <strong>WarpDeck</strong> from the Start Menu.</li>
+              </ol>
+              <p className="dl-desc" style={{ fontSize: 12.5 }}>
+                For unattended startup, run <code>packaging/windows/install-windows.ps1</code> in PowerShell.
+              </p>
             </div>
 
             {/* Garuda Linux */}
@@ -417,16 +461,8 @@ export default function App() {
                 </div>
                 <span className="badge badge-garuda">Recommended</span>
               </div>
-              <p className="dl-desc">
-                First-class Garuda support with <strong>PipeWire + spectacle/grim</strong> capture, <strong>ydotool</strong> unattended mouse &amp; keyboard control, and saved Wayland portal tokens.
-              </p>
               <div className="dl-actions">
-                <a
-                  className="btn btn-primary"
-                  href={linuxAppImage?.browser_download_url || RELEASES_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                >
+                <a className="btn btn-primary" href={appImageUrl} target="_blank" rel="noreferrer">
                   <Download size={14} /> Download .AppImage
                 </a>
                 <a
@@ -438,19 +474,26 @@ export default function App() {
                   PKGBUILD
                 </a>
               </div>
+              <div className="asset-meta">
+                {linuxAppImage ? `${appImageName} · ${formatSize(linuxAppImage.size)}` : `${appImageName} (${versionLabel})`}
+              </div>
+              <div className="dl-step-title">Step 1 — Download &amp; Launch (avoids Dolphin security block)</div>
               <div className="code-wrap">
-                <pre className="code-block">{`# 1. Wayland mouse/keyboard & clipboard (ydotool is a --user service on Arch/Garuda!)
-sudo usermod -aG input $USER
-sudo systemctl enable --now sshd
-systemctl --user enable --now ydotool.service
-
-# 2. Launch AppImage (fixes KDE Dolphin "launching executables is not allowed")
-chmod +x ~/Downloads/WarpDeck-*.AppImage
-~/Downloads/WarpDeck-*.AppImage`}</pre>
+                <pre className="code-block">{garudaRunCmd}</pre>
                 <div className="code-copy">
-                  <CopyButton text={GARUDA_DEPS_CMD} label="Copy" />
+                  <CopyButton text={garudaRunCmd} label="Copy" />
                 </div>
               </div>
+              <div className="dl-step-title">Step 2 — Wayland Mouse/Keyboard Setup (one time, fish ready)</div>
+              <div className="code-wrap">
+                <pre className="code-block">{garudaWaylandCmd}</pre>
+                <div className="code-copy">
+                  <CopyButton text={garudaWaylandCmd} label="Copy" />
+                </div>
+              </div>
+              <p className="dl-desc" style={{ fontSize: 12.5 }}>
+                Log out and back in <strong>once</strong> for the <code>input</code> group. If FUSE is missing, run <code>sudo pacman -S --needed fuse2</code> or append <code>--appimage-extract-and-run</code>.
+              </p>
             </div>
 
             {/* General Linux */}
@@ -467,30 +510,29 @@ chmod +x ~/Downloads/WarpDeck-*.AppImage
                 </div>
                 <span className="badge badge-ok">Wayland + X11</span>
               </div>
-              <p className="dl-desc">
-                Run directly via portable <code>.AppImage</code> or install cleanly with <code>.deb</code>. Includes a ready-to-enable <code>systemd --user</code> service for unattended access.
-              </p>
               <div className="dl-actions">
-                <a
-                  className="btn btn-primary"
-                  href={linuxDeb?.browser_download_url || RELEASES_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                >
+                <a className="btn btn-primary" href={debUrl} target="_blank" rel="noreferrer">
                   <Download size={14} /> Download .deb
                 </a>
-                <a
-                  className="btn"
-                  href={linuxAppImage?.browser_download_url || RELEASES_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                >
+                <a className="btn" href={appImageUrl} target="_blank" rel="noreferrer">
                   .AppImage
                 </a>
               </div>
               <div className="asset-meta">
-                {linuxDeb ? `${linuxDeb.name} · ${formatSize(linuxDeb.size)}` : `GitHub Releases (${versionLabel})`}
+                {linuxDeb ? `${debName} · ${formatSize(linuxDeb.size)}` : `${debName} (${versionLabel})`}
               </div>
+              <div className="dl-step-title">Install Steps (.deb — Ubuntu / Debian)</div>
+              <div className="code-wrap">
+                <pre className="code-block">{ubuntuInstallCmd}</pre>
+                <div className="code-copy">
+                  <CopyButton text={ubuntuInstallCmd} label="Copy" />
+                </div>
+              </div>
+              <ol className="step-list">
+                <li><strong>On X11:</strong> install <code>sudo apt install xdotool xclip ffmpeg</code>.</li>
+                <li><strong>On Wayland:</strong> install <code>sudo apt install ydotool wl-clipboard pipewire xdg-desktop-portal</code> and run <code>systemctl --user enable --now ydotool.service</code>.</li>
+                <li><strong>Fedora / other distros:</strong> use the <code>.AppImage</code> button with <code>chmod +x</code>.</li>
+              </ol>
             </div>
           </div>
         </section>

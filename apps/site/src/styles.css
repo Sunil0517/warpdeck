@@ -507,6 +507,39 @@ a {
   color: var(--text-dim);
 }
 
+.step-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.step-list strong {
+  color: var(--text);
+}
+
+.step-list code {
+  font-family: var(--font-mono);
+  font-size: 11.8px;
+  color: #dbeafe;
+  background: rgba(56, 189, 248, 0.08);
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+
+.dl-step-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+  margin: 2px 0 0;
+}
+
 /* Code Block */
 .code-wrap {
   position: relative;
