@@ -35,9 +35,15 @@ else
 fi
 
 if [[ "${SESSION_TYPE}" == "wayland" ]]; then
-  echo "Enabling ydotool daemon and adding $USER to input group for unattended Wayland control..."
+  echo "Configuring /dev/uinput and enabling ydotool user service for unattended Wayland control..."
   sudo usermod -aG input "$USER" || true
-  sudo systemctl enable --now ydotool || true
+  if [[ ! -f /etc/udev/rules.d/80-uinput.rules ]]; then
+    echo 'KERNEL=="uinput", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"' | sudo tee /etc/udev/rules.d/80-uinput.rules >/dev/null
+    sudo udevadm control --reload-rules || true
+    sudo udevadm trigger || true
+  fi
+  systemctl --user daemon-reload || true
+  systemctl --user enable --now ydotool.service || true
 fi
 
 echo "Enabling OpenSSH server for dev port tunneling..."

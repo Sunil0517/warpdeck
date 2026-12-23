@@ -307,9 +307,9 @@ export class WarpDeckAgent {
             const isMissingYdotool = message.includes('ydotool') && message.includes('ENOENT');
             const isSocketErr = message.includes('socket') || message.includes('connect') || message.includes('Permission denied');
             const friendly = isMissingYdotool
-              ? 'Wayland mouse/keyboard needs ydotool. Run on Garuda: sudo pacman -S --needed ydotool && sudo usermod -aG input $USER && sudo systemctl enable --now ydotool (then log out & back in once).'
+              ? 'Wayland mouse/keyboard needs ydotool. Run on Garuda: sudo pacman -S --needed ydotool && sudo usermod -aG input $USER && systemctl --user enable --now ydotool.service (then log out & back in once).'
               : isSocketErr && this.diagnostics.displayServer === 'wayland'
-              ? 'ydotoold daemon is not running or lacks input permission. Run on Garuda: sudo systemctl enable --now ydotool && sudo chmod 660 /tmp/.ydotool_socket (or log out & back in after usermod -aG input $USER).'
+              ? 'ydotoold user service is not running or lacks /dev/uinput permission. Run on Garuda: systemctl --user enable --now ydotool.service (and check udev rule /etc/udev/rules.d/80-uinput.rules + input group).'
               : `Input error: ${message}`;
             if (session.lastInputError !== friendly) {
               session.lastInputError = friendly;

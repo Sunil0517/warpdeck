@@ -134,7 +134,7 @@ export function detectHostDiagnostics(ctx: DetectionContext = {}): HostDiagnosti
         'ydotool',
         'Kernel-level uinput injection ready for Wayland mouse/keys',
         'Install ydotool for unattended Wayland input control',
-        isArchFamily ? 'sudo pacman -S --needed ydotool && sudo systemctl enable --now ydotool' : 'sudo apt install ydotool'
+        isArchFamily ? 'sudo pacman -S --needed ydotool && systemctl --user enable --now ydotool.service' : 'sudo apt install ydotool'
       );
       const hasWlCopy = checkBin(
         'wl-clipboard',
@@ -167,7 +167,7 @@ export function detectHostDiagnostics(ctx: DetectionContext = {}): HostDiagnosti
         );
       }
       if (!hasYdotool) {
-        recommendedCommands.push('sudo usermod -aG input $USER && sudo systemctl enable --now ydotool');
+        recommendedCommands.push('sudo usermod -aG input $USER && systemctl --user enable --now ydotool.service');
       }
     } else if (displayServer === 'x11') {
       const hasXdotool = checkBin(

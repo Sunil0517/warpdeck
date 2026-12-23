@@ -37,7 +37,7 @@ type SetupTab = 'lan' | 'remote' | 'garuda' | 'docker';
 const REPO_URL = 'https://github.com/Sunil0517/warpdeck';
 const RELEASES_URL = `${REPO_URL}/releases/latest`;
 const GARUDA_DEPS_CMD =
-  'sudo pacman -S --needed pipewire wireplumber xdg-desktop-portal xdg-desktop-portal-kde ydotool wl-clipboard spectacle grim ffmpeg openssh && sudo usermod -aG input $USER && sudo systemctl enable --now ydotool sshd';
+  'sudo pacman -S --needed pipewire wireplumber xdg-desktop-portal xdg-desktop-portal-kde ydotool wl-clipboard spectacle grim ffmpeg openssh && sudo usermod -aG input $USER && sudo systemctl enable --now sshd && systemctl --user enable --now ydotool.service';
 
 function formatSize(bytes: number): string {
   if (!bytes) return '';
@@ -439,9 +439,14 @@ export default function App() {
                 </a>
               </div>
               <div className="code-wrap">
-                <pre className="code-block">{`# One-time Wayland mouse/keyboard & clipboard tools on Garuda:
-sudo pacman -S --needed ydotool wl-clipboard pipewire xdg-desktop-portal spectacle
-sudo usermod -aG input $USER && sudo systemctl enable --now ydotool`}</pre>
+                <pre className="code-block">{`# 1. Wayland mouse/keyboard & clipboard (ydotool is a --user service on Arch/Garuda!)
+sudo usermod -aG input $USER
+sudo systemctl enable --now sshd
+systemctl --user enable --now ydotool.service
+
+# 2. Launch AppImage (fixes KDE Dolphin "launching executables is not allowed")
+chmod +x ~/Downloads/WarpDeck-*.AppImage
+~/Downloads/WarpDeck-*.AppImage`}</pre>
                 <div className="code-copy">
                   <CopyButton text={GARUDA_DEPS_CMD} label="Copy" />
                 </div>
@@ -576,8 +581,9 @@ sudo usermod -aG input $USER && sudo systemctl enable --now ydotool`}</pre>
                   <pre className="code-block">{`# 1. Install Wayland + X11 tools on Garuda
 ${GARUDA_DEPS_CMD}
 
-# 2. Log out & back in once so 'input' group activates, then run WarpDeck AppImage or CLI:
-./WarpDeck.AppImage`}</pre>
+# 2. Log out & back in once so 'input' group activates, then launch AppImage:
+chmod +x ~/Downloads/WarpDeck-*.AppImage
+~/Downloads/WarpDeck-*.AppImage`}</pre>
                   <div className="code-copy">
                     <CopyButton text={GARUDA_DEPS_CMD} />
                   </div>

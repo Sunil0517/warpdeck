@@ -1336,7 +1336,7 @@ ssh -J user@your-relay-vps.com -p 2222 garuda-user@127.0.0.1`}</div>
               <div className="card">
                 <div className="card-title">
                   <span>Garuda Linux — Wayland Setup (KDE / Hyprland / Sway)</span>
-                  <CopyButton text="sudo pacman -S --needed pipewire wireplumber xdg-desktop-portal xdg-desktop-portal-kde ydotool wl-clipboard spectacle grim ffmpeg openssh" />
+                  <CopyButton text="sudo pacman -S --needed pipewire wireplumber xdg-desktop-portal xdg-desktop-portal-kde ydotool wl-clipboard spectacle grim ffmpeg openssh && sudo usermod -aG input $USER && sudo systemctl enable --now sshd && systemctl --user enable --now ydotool.service" />
                 </div>
                 <div className="code-block">{`# Install Wayland capture + unattended input deps
 sudo pacman -S --needed \\
@@ -1344,9 +1344,14 @@ sudo pacman -S --needed \\
   xdg-desktop-portal-kde ydotool wl-clipboard \\
   spectacle grim ffmpeg openssh
 
-# Allow kernel uinput so mouse/keyboard survive reconnects
+# Allow kernel uinput so mouse/keyboard work unattended
 sudo usermod -aG input $USER
-sudo systemctl enable --now ydotool sshd`}</div>
+echo 'KERNEL=="uinput", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"' | sudo tee /etc/udev/rules.d/80-uinput.rules
+sudo udevadm control --reload-rules && sudo udevadm trigger
+
+# Enable SSH (system) and ydotool (user service!)
+sudo systemctl enable --now sshd
+systemctl --user enable --now ydotool.service`}</div>
               </div>
               <div className="card">
                 <div className="card-title">
@@ -1476,11 +1481,17 @@ node packages/agent/dist/cli.js \\
                   >
                     <Download size={13} /> Download .AppImage
                   </a>
-                  <CopyButton text="sudo pacman -S --needed pipewire wireplumber xdg-desktop-portal xdg-desktop-portal-kde ydotool wl-clipboard spectacle ffmpeg openssh && sudo usermod -aG input $USER && sudo systemctl enable --now ydotool sshd" label="Copy Garuda Deps" />
+                  <CopyButton text="sudo pacman -S --needed pipewire wireplumber xdg-desktop-portal xdg-desktop-portal-kde ydotool wl-clipboard spectacle grim ffmpeg openssh && sudo usermod -aG input $USER && sudo systemctl enable --now sshd && systemctl --user enable --now ydotool.service" label="Copy Garuda Deps" />
                 </div>
                 <div className="code-block">{`# Wayland input & capture deps (Garuda / Arch, one time)
 sudo pacman -S --needed ydotool wl-clipboard pipewire xdg-desktop-portal spectacle
-sudo usermod -aG input $USER && sudo systemctl enable --now ydotool`}</div>
+sudo usermod -aG input $USER
+sudo systemctl enable --now sshd
+systemctl --user enable --now ydotool.service
+
+# Run downloaded AppImage (avoids Dolphin security block)
+chmod +x ~/Downloads/WarpDeck-*.AppImage
+~/Downloads/WarpDeck-*.AppImage`}</div>
               </div>
               <div className="card">
                 <div className="card-title">
